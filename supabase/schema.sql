@@ -31,5 +31,9 @@ drop policy if exists "compte commun" on public.remboursements;
 create policy "compte commun" on public.depenses for all to authenticated using (true) with check (true);
 create policy "compte commun" on public.remboursements for all to authenticated using (true) with check (true);
 
+-- Droits d'accès explicites pour le compte connecté.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.depenses, public.remboursements to authenticated;
+
 -- Mise à jour en direct entre les deux téléphones.
 alter publication supabase_realtime add table public.depenses, public.remboursements;

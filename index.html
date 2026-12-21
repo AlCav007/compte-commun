@@ -310,7 +310,7 @@ async function load(){if(!sb||!authed||loading)return;loading=true;
   try{const[a,b]=await Promise.all([sb.from("depenses").select("*").limit(5000),sb.from("remboursements").select("*").limit(5000)]);
     if(a.error||b.error)throw a.error||b.error;
     exps=a.data.map(clean);rbs=b.data.map(cleanR);gotE=gotR=true;status("");render()}
-  catch(e){status("Impossible de lire les données. Vérifiez votre connexion.")}
+  catch(e){status("Impossible de lire les données : "+String(e&&(e.message||e.code)||e))}
   finally{loading=false}}
 async function enter(){authed=true;route();status("Chargement…");await load();
   sb.channel("cc").on("postgres_changes",{event:"*",schema:"public"},()=>load()).subscribe()}
