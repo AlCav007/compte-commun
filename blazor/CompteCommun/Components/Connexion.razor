@@ -1,0 +1,13 @@
+<section>
+    <h2>Connexion</h2>
+    <p class="hint">Entrez l'e-mail et le code commun du compte. Vous restez connecté sur ce téléphone.</p>
+    <form @onsubmit="SeConnecterAsync">
+        <label>E-mail du compte commun<input type="email" autocomplete="username" required @bind="Email" /></label>
+        <label>Code commun<input type="password" autocomplete="current-password" required @bind="Code" /></label>
+        @if (Erreur is not null)
+        {
+            <p class="status" role="alert">@Erreur</p>
+        }
+        <div class="actions"><button type="submit" disabled="@EnCours">Se connecter</button></div>
+    </form>
+</section>

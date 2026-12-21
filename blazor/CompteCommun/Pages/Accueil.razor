@@ -1,0 +1,49 @@
+@page "/"
+@inherits PageBase
+
+<PageTitle>Solde · Compte commun</PageTitle>
+
+<section>
+    <div class="hero">
+        @if (!Service.Charge)
+        {
+            <p class="who">Chargement…</p>
+        }
+        else if (S.Quittes)
+        {
+            <p class="who">Vous êtes quittes</p>
+            <p class="amt">@Format.Euros(0)</p>
+            <p>Rien à régler pour l'instant.</p>
+        }
+        else
+        {
+            <p class="who">@S.Debiteur doit à @S.Creancier</p>
+            <p class="amt">@Format.Euros(S.MontantAbsolu)</p>
+            <p>@Resume</p>
+        }
+    </div>
+    <div class="split">
+        <div><b>@Format.Euros(S.AvanceParAlain)</b><span>avancé par Alain</span></div>
+        <div><b>@Format.Euros(S.AvanceParCaro)</b><span>avancé par Caro</span></div>
+    </div>
+
+    <h2>Dernières opérations</h2>
+    <ul class="list">
+        @if (Recentes.Count == 0)
+        {
+            <li class="empty">Aucune dépense pour l'instant. Ajoutez la première avec le bouton Ajouter.</li>
+        }
+        @foreach (var op in Recentes)
+        {
+            if (op is Depense d)
+            {
+                <LigneDepense @key="d.Id" Depense="d" />
+            }
+            else if (op is Remboursement r)
+            {
+                <LigneRemboursement @key="r.Id" Remboursement="r" />
+            }
+        }
+    </ul>
+    <p class="hint"><a href="" @onclick="SeDeconnecterAsync" @onclick:preventDefault>Se déconnecter de ce téléphone</a></p>
+</section>

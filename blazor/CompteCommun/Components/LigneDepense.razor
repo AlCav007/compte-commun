@@ -1,0 +1,16 @@
+<li tabindex="0" @onclick="Ouvrir" @onkeydown="Touche">
+    <span class="lbl">
+        @Depense.Libelle
+        @if (Depense.AVerifier)
+        {
+            <span class="tag">à vérifier</span>
+        }
+    </span>
+    <span class="val">
+        @Format.Euros(Depense.Montant)
+        <small>@Personnes.Autre(Depense.Payeur) doit @Format.Euros(Depense.Du)</small>
+    </span>
+    <span class="meta">
+        @Format.Date(Depense.Date) · @Depense.Payeur · @Depense.Categorie@(Depense.PourLAutre ? " · 100 %" : "")
+    </span>
+</li>

@@ -1,0 +1,62 @@
+@page "/ajouter"
+@page "/ajouter/{Id}"
+@inherits PageBase
+
+<PageTitle>@Titre · Compte commun</PageTitle>
+
+<section>
+    <h2>@Titre</h2>
+    @if (Introuvable)
+    {
+        <p class="empty">Cette dépense n'existe plus. <a href="historique">Retour à l'historique</a></p>
+    }
+    else
+    {
+        <form @onsubmit="EnregistrerAsync">
+            <div>
+                <span class="hint">Qui a payé ?</span>
+                <div class="seg">
+                    @foreach (var p in Personnes.Toutes)
+                    {
+                        <input type="radio" name="payer" id="p-@p" checked="@(Payeur == p)" @onchange="() => Payeur = p" />
+                        <label for="p-@p">@p</label>
+                    }
+                </div>
+            </div>
+            <div class="row2">
+                <label>Montant (€)<input id="e-amount" inputmode="decimal" required placeholder="0,00" @bind="MontantSaisi" @bind:event="oninput" /></label>
+                <label>Date<input type="date" required @bind="Date" /></label>
+            </div>
+            <label>Libellé<input required placeholder="Ex. Pharmacie, Luminus décembre" @bind="Libelle" /></label>
+            <label>
+                Catégorie
+                <select @bind="Categorie">
+                    @foreach (var c in Categories.Toutes)
+                    {
+                        <option value="@c">@c</option>
+                    }
+                </select>
+            </label>
+            <div>
+                <span class="hint">Partage</span>
+                <div class="seg">
+                    <input type="radio" name="part" id="pt-half" checked="@(!PourLAutre)" @onchange="() => PourLAutre = false" />
+                    <label for="pt-half">Partagé 50/50</label>
+                    <input type="radio" name="part" id="pt-full" checked="@PourLAutre" @onchange="() => PourLAutre = true" />
+                    <label for="pt-full">Entièrement pour l'autre</label>
+                </div>
+            </div>
+            <label>Remarque (facultatif)<input @bind="Remarque" /></label>
+            <label class="chk"><input type="checkbox" @bind="AVerifier" /> À vérifier</label>
+            <p class="hint">@Apercu</p>
+            <div class="actions">
+                <button type="submit" disabled="@EnCours">Enregistrer</button>
+                @if (EnModification)
+                {
+                    <button type="button" class="ghost" @onclick="Annuler">Annuler</button>
+                    <button type="button" class="danger" @onclick="SupprimerAsync">@(ConfirmerSuppression ? "Confirmer la suppression" : "Supprimer")</button>
+                }
+            </div>
+        </form>
+    }
+</section>
