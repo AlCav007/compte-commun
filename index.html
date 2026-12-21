@@ -314,13 +314,18 @@ async function load(){if(!sb||!authed||loading)return;loading=true;
   finally{loading=false}}
 async function enter(){authed=true;route();status("Chargement…");await load();
   sb.channel("cc").on("postgres_changes",{event:"*",schema:"public"},()=>load()).subscribe()}
-if(!window.supabase||!C.supabaseUrl||C.supabaseUrl==="A_REMPLIR"){status("Application pas encore configurée (config.js).");route()}
+if(!window.supabase){status("La bibliothèque Supabase ne s'est pas chargée. Rechargez la page.");route()}
+else if(!C.supabaseUrl||C.supabaseUrl==="A_REMPLIR"){status("Application pas encore configurée (config.js).");route()}
 else{
   sb=window.supabase.createClient(C.supabaseUrl,C.supabaseKey);
   sb.auth.getSession().then(({data})=>{if(data.session)enter();else route()});
   $("f-login").addEventListener("submit",async ev=>{ev.preventDefault();
     const{error}=await sb.auth.signInWithPassword({email:$("l-email").value.trim(),password:$("l-pass").value});
-    if(error){toast("Code incorrect");return}
+    if(error){const m=String(error.message||error);
+      status(/invalid login/i.test(m)?"E-mail ou code incorrect. Vérifiez l'e-mail exact du compte dans Supabase (Authentication > Users).":
+        /not confirmed/i.test(m)?"Le compte n'est pas confirmé. Dans Supabase (Authentication > Users), confirmez l'utilisateur ou recréez-le avec « Auto Confirm User » coché.":
+        "Connexion impossible : "+m);return}
+    status("");
     $("l-pass").value="";location.hash="#accueil";enter()});
   $("logout").addEventListener("click",async ev=>{ev.preventDefault();await sb.auth.signOut();authed=false;exps=[];rbs=[];route()});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
