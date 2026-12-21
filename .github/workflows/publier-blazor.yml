@@ -1,0 +1,77 @@
+# Compile l'application Blazor et publie le site sur GitHub Pages.
+# Pré-requis (une fois) : Settings > Pages > Build and deployment > Source = « GitHub Actions ».
+#
+# Pendant la phase d'essai, l'ancienne page (index.html) reste à l'adresse habituelle
+# et la version Blazor est publiée dans le sous-dossier /blazor/.
+# Pour basculer définitivement, mettre DOSSIER_BLAZOR à "" ci-dessous.
+name: Publier sur GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  DOSSIER_BLAZOR: blazor
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Tests
+        run: dotnet test blazor/CompteCommun.Tests
+
+      - name: Compiler
+        run: dotnet publish blazor/CompteCommun -c Release -o publication
+
+      - name: Préparer le site
+        run: |
+          set -eu
+          mkdir -p site
+          base="/${{ github.event.repository.name }}/"
+          if [ -n "$DOSSIER_BLAZOR" ]; then
+            # Ancienne application, inchangée, à la racine
+            cp index.html config.js site/
+            cible="site/$DOSSIER_BLAZOR"
+            base="$base$DOSSIER_BLAZOR/"
+          else
+            cible="site"
+          fi
+          mkdir -p "$cible"
+          cp -r publication/wwwroot/. "$cible/"
+          sed -i "s#<base href=\"/\" />#<base href=\"$base\" />#" "$cible/index.html"
+          grep -q "<base href=\"$base\"" "$cible/index.html"
+          # GitHub Pages renvoie 404.html pour les adresses inconnues :
+          # on y met l'appli Blazor pour que les liens directs (…/historique) fonctionnent.
+          cp "$cible/index.html" site/404.html
+          touch site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,61 @@
+@page "/historique"
+@inherits PageBase
+
+<PageTitle>Historique · Compte commun</PageTitle>
+
+<section>
+    <h2>Historique</h2>
+    <div class="filters">
+        <select aria-label="Catégorie" @bind="FiltreCategorie">
+            <option value="">Toutes catégories</option>
+            @foreach (var c in Categories.Toutes)
+            {
+                <option value="@c">@c</option>
+            }
+        </select>
+        <select aria-label="Personne" @bind="FiltrePersonne">
+            <option value="">Tout le monde</option>
+            @foreach (var p in Personnes.Toutes)
+            {
+                <option value="@p">@p</option>
+            }
+        </select>
+        <select aria-label="Mois" @bind="FiltreMois">
+            <option value="">Tous les mois</option>
+            @foreach (var m in Mois)
+            {
+                <option value="@m">@Format.Mois(m)</option>
+            }
+        </select>
+    </div>
+
+    <div class="tot">
+        <span>@Liste.Count dépense@(Liste.Count > 1 ? "s" : "")</span>
+        <b>@Format.Euros(Liste.Sum(d => d.Montant))</b>
+    </div>
+
+    @if (string.IsNullOrEmpty(FiltreCategorie))
+    {
+        <div class="bars">
+            @foreach (var (categorie, total) in ParCategorie)
+            {
+                <div>
+                    <span>@categorie</span>
+                    <i style="width:@Largeur(total)"></i>
+                    <span>@Format.Euros(total)</span>
+                </div>
+            }
+        </div>
+    }
+
+    <ul class="list">
+        @if (Liste.Count == 0)
+        {
+            <li class="empty">Aucune dépense pour ces filtres.</li>
+        }
+        @foreach (var d in Liste)
+        {
+            <LigneDepense @key="d.Id" Depense="d" />
+        }
+    </ul>
+</section>

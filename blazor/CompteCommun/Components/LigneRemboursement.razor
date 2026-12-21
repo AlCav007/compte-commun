@@ -1,0 +1,10 @@
+<li tabindex="0" @onclick="Ouvrir" @onkeydown="Touche">
+    <span class="lbl">
+        @Remboursement.DePersonne a versé à @Remboursement.APersonne
+        <span class="tag rb">remboursement</span>
+    </span>
+    <span class="val">@Format.Euros(Remboursement.Montant)</span>
+    <span class="meta">
+        @Format.Date(Remboursement.Date)@(string.IsNullOrEmpty(Remboursement.Remarque) ? "" : " · " + Remboursement.Remarque)
+    </span>
+</li>

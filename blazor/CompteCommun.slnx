@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="CompteCommun.Tests/CompteCommun.Tests.csproj" />
+  <Project Path="CompteCommun/CompteCommun.csproj" />
+</Solution>

@@ -1,0 +1,45 @@
+@inherits LayoutComponentBase
+
+<main>
+    <h1>Compte commun Alain · Caro</h1>
+    @if (!string.IsNullOrEmpty(Service.Etat))
+    {
+        <div class="status" role="status">@Service.Etat</div>
+    }
+
+    @if (!Service.Initialise)
+    {
+        <p class="empty">Chargement…</p>
+    }
+    else if (!Service.Connecte)
+    {
+        <Connexion />
+    }
+    else
+    {
+        @Body
+    }
+</main>
+
+@if (Service.Connecte)
+{
+    <nav>
+        <NavLink href="" Match="NavLinkMatch.All">
+            <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" /></svg>Solde
+        </NavLink>
+        <NavLink href="ajouter">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></svg>Ajouter
+        </NavLink>
+        <NavLink href="historique">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg>Historique
+        </NavLink>
+        <NavLink href="rembourser">
+            <svg viewBox="0 0 24 24"><path d="M4 9h14l-4-4M20 15H6l4 4" /></svg>Rembourser
+        </NavLink>
+    </nav>
+}
+
+@if (Notifications.Message is { } message)
+{
+    <div class="toast" role="status">@message</div>
+}
