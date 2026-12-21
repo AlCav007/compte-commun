@@ -3,7 +3,7 @@
 // et les règles de sécurité (RLS) définies dans supabase/schema.sql.
 window.CC_CONFIG = {
   supabaseUrl: "https://whlmeghwvfuarnisynjj.supabase.co",
-  supabaseKey: "A_REMPLIR",
+  supabaseKey: "sb_publishable_QDNVvEfRMAG8NNvmdj1Drg__DopbcAy",
   // Adresse e-mail du compte commun créé dans Supabase (Authentication > Users)
   loginEmail: "A_REMPLIR"
 };
