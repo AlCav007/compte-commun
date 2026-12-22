@@ -1,0 +1,84 @@
+@page "/gerer"
+@inherits PageBase
+
+<PageTitle>Gérer les dépenses · Compte commun</PageTitle>
+
+<section>
+    <h2>Gérer les dépenses</h2>
+    <label>
+        Rechercher
+        <input type="search" placeholder="Libellé, catégorie, remarque…" @bind="Recherche" @bind:event="oninput" />
+    </label>
+
+    <ul class="list">
+        @if (Liste.Count == 0)
+        {
+            <li class="empty">Aucune dépense trouvée.</li>
+        }
+        @foreach (var d in Liste)
+        {
+            <li @key="d.Id">
+                @if (IdEnEdition == d.Id)
+                {
+                    <form @onsubmit="EnregistrerAsync">
+                        <div class="seg">
+                            @foreach (var p in Personnes.Toutes)
+                            {
+                                <input type="radio" name="payer-@d.Id" id="g-@d.Id-@p" checked="@(Payeur == p)" @onchange="() => Payeur = p" />
+                                <label for="g-@d.Id-@p">@p</label>
+                            }
+                        </div>
+                        <div class="row2">
+                            <label>Montant (€)<input inputmode="decimal" required @bind="MontantSaisi" /></label>
+                            <label>Date<input type="date" required @bind="Date" /></label>
+                        </div>
+                        <label>Libellé<input required @bind="Libelle" /></label>
+                        <label>
+                            Catégorie
+                            <select @bind="Categorie">
+                                @foreach (var c in Categories.Toutes)
+                                {
+                                    <option value="@c">@c</option>
+                                }
+                            </select>
+                        </label>
+                        <div class="seg">
+                            <input type="radio" name="part-@d.Id" id="g-@d.Id-half" checked="@(!PourLAutre)" @onchange="() => PourLAutre = false" />
+                            <label for="g-@d.Id-half">Partagé 50/50</label>
+                            <input type="radio" name="part-@d.Id" id="g-@d.Id-full" checked="@PourLAutre" @onchange="() => PourLAutre = true" />
+                            <label for="g-@d.Id-full">Entièrement pour l'autre</label>
+                        </div>
+                        <label>Remarque (facultatif)<input @bind="Remarque" /></label>
+                        <label class="chk"><input type="checkbox" @bind="AVerifier" /> À vérifier</label>
+                        <div class="actions">
+                            <button type="submit" disabled="@EnCours">Enregistrer</button>
+                            <button type="button" class="ghost" @onclick="AnnulerEdition">Annuler</button>
+                        </div>
+                    </form>
+                }
+                else
+                {
+                    <span class="lbl">
+                        @d.Libelle
+                        @if (d.AVerifier)
+                        {
+                            <span class="tag">à vérifier</span>
+                        }
+                    </span>
+                    <span class="val">@Format.Euros(d.Montant)</span>
+                    <span class="meta">@Format.Date(d.Date) · @d.Payeur · @d.Categorie@(d.PourLAutre ? " · 100 %" : "")</span>
+                    <div class="actions">
+                        <button type="button" class="ghost" @onclick="() => Modifier(d)">Modifier</button>
+                        <button type="button" class="danger" disabled="@EnCours" @onclick="() => SupprimerAsync(d)">
+                            @(IdASupprimer == d.Id ? "Confirmer la suppression" : "Supprimer")
+                        </button>
+                        @if (IdASupprimer == d.Id)
+                        {
+                            <button type="button" class="ghost" @onclick="() => IdASupprimer = null">Annuler</button>
+                        }
+                    </div>
+                }
+            </li>
+        }
+    </ul>
+</section>
