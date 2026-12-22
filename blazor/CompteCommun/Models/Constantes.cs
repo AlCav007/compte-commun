@@ -11,10 +11,11 @@ public static class Personnes
 
 public static class Categories
 {
-    public const string Defaut = "Divers";
+    public const string Defaut = "Sans catégorie";
 
     public static readonly string[] Toutes =
     [
+        Defaut,
         "Enfants", "Santé", "Énergie et abonnements", "Maison et bricolage", "Maison HM",
         "Voiture et transport", "Restaurants et sorties", "Impôts et assurances", "Divers",
     ];

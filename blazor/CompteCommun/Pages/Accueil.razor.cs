@@ -8,12 +8,19 @@ public partial class Accueil
 
     private Solde S => Service.Solde;
 
+    /// <summary>Dépenses faites depuis le dernier remboursement : les « avancé par » repartent de zéro après un remboursement.</summary>
+    private List<Depense> Courantes => Solde.DepuisDernierRemboursement(Service.Depenses, Service.Remboursements);
+
+    private decimal AvanceParAlain => Courantes.Where(d => d.Payeur == Personnes.Alain).Sum(d => d.Montant);
+    private decimal AvanceParCaro => Courantes.Where(d => d.Payeur == Personnes.Caro).Sum(d => d.Montant);
+
     private string Resume
     {
         get
         {
             var n = Service.Remboursements.Count;
-            return $"{Service.Depenses.Count} dépenses et {n} remboursement{(n > 1 ? "s" : "")} enregistrés.";
+            var depuis = n > 0 ? " depuis le dernier remboursement" : "";
+            return $"{Courantes.Count} dépense{(Courantes.Count > 1 ? "s" : "")}{depuis}, {n} remboursement{(n > 1 ? "s" : "")} enregistré{(n > 1 ? "s" : "")}.";
         }
     }
 
