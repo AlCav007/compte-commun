@@ -19,13 +19,40 @@ public partial class Historique
             .OrderByDescending(d => d.Date).ThenByDescending(d => d.CreeLe)
             .ToList();
 
+    private Remboursement? DernierRemboursement =>
+        Service.Remboursements.OrderByDescending(r => r.Date).ThenByDescending(r => r.CreeLe).FirstOrDefault();
+
+    /// <summary>Dépenses (filtrées) faites depuis le dernier remboursement : c'est sur elles que portent les totaux.</summary>
+    private List<Depense> Courante => Solde.DepuisDernierRemboursement(Liste, Service.Remboursements);
+
+    /// <summary>Remboursements à intercaler dans la liste (sans catégorie, donc masqués si on filtre dessus).</summary>
+    private IEnumerable<Remboursement> RemboursementsAffiches =>
+        FiltreCategorie != "" ? []
+        : Service.Remboursements
+            .Where(r => FiltrePersonne == "" || r.DePersonne == FiltrePersonne)
+            .Where(r => FiltreMois == "" || Format.CleMois(r.Date) == FiltreMois);
+
+    /// <summary>Dépenses et remboursements mélangés, du plus récent au plus ancien.</summary>
+    private List<(DateTime Date, DateTime CreeLe, Depense? Depense, Remboursement? Remboursement)> Lignes =>
+        Liste.Select(d => (d.Date, d.CreeLe, (Depense?)d, (Remboursement?)null))
+            .Concat(RemboursementsAffiches.Select(r => (r.Date, r.CreeLe, (Depense?)null, (Remboursement?)r)))
+            .OrderByDescending(x => x.Date).ThenByDescending(x => x.CreeLe)
+            .ToList();
+
     private IEnumerable<string> Mois =>
         Service.Depenses.Select(d => Format.CleMois(d.Date)).Distinct().OrderDescending();
 
     private List<(string Categorie, decimal Total)> ParCategorie =>
-        Liste.GroupBy(d => d.Categorie)
+        Courante.GroupBy(d => d.Categorie)
             .Select(g => (g.Key, g.Sum(d => d.Montant)))
             .OrderByDescending(x => x.Item2)
+            .ToList();
+
+    /// <summary>Total de toutes les dépenses par année, de la plus récente à la plus ancienne (indépendant des filtres et des remboursements).</summary>
+    private List<(int Annee, int Nombre, decimal Total)> ParAnnee =>
+        Service.Depenses.GroupBy(d => d.Date.Year)
+            .Select(g => (g.Key, g.Count(), g.Sum(d => d.Montant)))
+            .OrderByDescending(x => x.Key)
             .ToList();
 
     private string Largeur(decimal total)

@@ -6,7 +6,7 @@ et savoir qui doit combien à l'autre. Tout est en français : interface, noms d
 ## Règles métier
 - Deux personnes seulement : `Alain` et `Caro` (constantes dans `Models/Constantes.cs`, et contrainte `check` en base).
 - Une dépense est payée par l'une des deux, avec une **part due par l'autre** : `0.5` (partagé 50/50) ou `1` (entièrement pour l'autre, ex. « Maison HM », achats pour Caro). Aucune autre valeur.
-- Catégories fixes : Enfants, Santé, Énergie et abonnements, Maison et bricolage, Maison HM, Voiture et transport, Restaurants et sorties, Impôts et assurances, Divers.
+- Catégories fixes : Enfants, Santé, Énergie et abonnements, Maison et bricolage, Maison HM, Voiture et transport, Restaurants et sorties, Impôts et assurances, Divers, Sans catégorie (catégorie par défaut d'une nouvelle dépense).
 - Une dépense peut être marquée **« à vérifier »** (`verify`) : lignes reprises de l'Excel dont la lecture était incertaine.
 - Un **remboursement** est un versement d'une personne à l'autre ; il diminue la dette.
 - **Solde** (`Models/Solde.cs`) : positif = Caro doit à Alain, négatif = Alain doit à Caro.

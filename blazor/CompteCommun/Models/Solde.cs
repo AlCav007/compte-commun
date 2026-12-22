@@ -11,6 +11,18 @@ public record Solde(decimal Montant, decimal AvanceParAlain, decimal AvanceParCa
     public string Creancier => Personnes.Autre(Debiteur);
     public decimal MontantAbsolu => Math.Abs(Montant);
 
+    /// <summary>
+    /// Dépenses faites après le dernier remboursement (date, puis heure de saisie pour départager un même jour).
+    /// Sans remboursement, toutes les dépenses.
+    /// </summary>
+    public static List<Depense> DepuisDernierRemboursement(IEnumerable<Depense> depenses, IEnumerable<Remboursement> remboursements)
+    {
+        var dernier = remboursements.OrderByDescending(r => r.Date).ThenByDescending(r => r.CreeLe).FirstOrDefault();
+        return dernier is null
+            ? depenses.ToList()
+            : depenses.Where(d => (d.Date, d.CreeLe).CompareTo((dernier.Date, dernier.CreeLe)) > 0).ToList();
+    }
+
     public static Solde Calculer(IEnumerable<Depense> depenses, IEnumerable<Remboursement> remboursements)
     {
         decimal solde = 0, alain = 0, caro = 0;

@@ -19,7 +19,7 @@ public partial class Ajouter
     private string MontantSaisi { get; set; } = "";
     private DateTime Date { get; set; } = DateTime.Today;
     private string Libelle { get; set; } = "";
-    private string Categorie { get; set; } = Categories.Toutes[0];
+    private string Categorie { get; set; } = Categories.Defaut;
     private bool PourLAutre { get; set; }
     private string Remarque { get; set; } = "";
     private bool AVerifier { get; set; }
@@ -75,7 +75,7 @@ public partial class Ajouter
         MontantSaisi = "";
         Date = DateTime.Today;
         Libelle = "";
-        Categorie = Categories.Toutes[0];
+        Categorie = Categories.Defaut;
         PourLAutre = false;
         Remarque = "";
         AVerifier = false;

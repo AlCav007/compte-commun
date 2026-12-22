@@ -31,32 +31,59 @@
     </div>
 
     <div class="tot">
-        <span>@Liste.Count dépense@(Liste.Count > 1 ? "s" : "")</span>
-        <b>@Format.Euros(Liste.Sum(d => d.Montant))</b>
+        <span>@Courante.Count dépense@(Courante.Count > 1 ? "s" : "")@(DernierRemboursement is null ? "" : " depuis le dernier remboursement")</span>
+        <b>@Format.Euros(Courante.Sum(d => d.Montant))</b>
     </div>
 
     @if (string.IsNullOrEmpty(FiltreCategorie))
     {
-        <div class="bars">
-            @foreach (var (categorie, total) in ParCategorie)
-            {
-                <div>
-                    <span>@categorie</span>
-                    <i style="width:@Largeur(total)"></i>
-                    <span>@Format.Euros(total)</span>
-                </div>
-            }
-        </div>
+        <details class="repartition">
+            <summary>Répartition par catégorie</summary>
+            <div class="bars">
+                @foreach (var (categorie, total) in ParCategorie)
+                {
+                    <div>
+                        <span>@categorie</span>
+                        <i style="width:@Largeur(total)"></i>
+                        <span>@Format.Euros(total)</span>
+                    </div>
+                }
+            </div>
+        </details>
+    }
+
+    @if (ParAnnee.Count > 0)
+    {
+        <details class="repartition">
+            <summary>Total des dépenses par année</summary>
+            <div class="bars">
+                @foreach (var (annee, nombre, total) in ParAnnee)
+                {
+                    <div>
+                        <span>@annee@(annee == DateTime.Today.Year ? " (en cours)" : "")</span>
+                        <span>@nombre dépense@(nombre > 1 ? "s" : "")</span>
+                        <span>@Format.Euros(total)</span>
+                    </div>
+                }
+            </div>
+        </details>
     }
 
     <ul class="list">
-        @if (Liste.Count == 0)
+        @if (Lignes.Count == 0)
         {
             <li class="empty">Aucune dépense pour ces filtres.</li>
         }
-        @foreach (var d in Liste)
+        @foreach (var l in Lignes)
         {
-            <LigneDepense @key="d.Id" Depense="d" />
+            if (l.Depense is { } d)
+            {
+                <LigneDepense @key="d.Id" Depense="d" />
+            }
+            else if (l.Remboursement is { } r)
+            {
+                <LigneRemboursement @key="r.Id" Remboursement="r" />
+            }
         }
     </ul>
 </section>
