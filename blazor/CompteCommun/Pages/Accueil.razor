@@ -33,8 +33,15 @@
         {
             <li class="empty">Aucune dépense pour l'instant. Ajoutez la première avec le bouton Ajouter.</li>
         }
+        @{ DateTime? datePrecedente = null; }
         @foreach (var op in Recentes)
         {
+            var date = DateDe(op);
+            if (datePrecedente != date)
+            {
+                datePrecedente = date;
+                <li class="jour" role="separator" @key="@("jour-" + date.ToString("yyyyMMdd"))">@Format.Date(date)</li>
+            }
             if (op is Depense d)
             {
                 <LigneDepense @key="d.Id" Depense="d" />

@@ -5,7 +5,7 @@
 
 <section>
     <h2>Historique</h2>
-    <p class="hint"><a href="gerer">Modifier ou supprimer des dépenses</a></p>
+    <p class="hint"><a href="gerer">Modifier ou supprimer des dépenses</a> · <a href="importer">Importer depuis Excel</a></p>
     <div class="filters">
         <select aria-label="Catégorie" @bind="FiltreCategorie">
             <option value="">Toutes catégories</option>
@@ -69,13 +69,22 @@
         </details>
     }
 
+    @{
+        var lignes = Lignes;
+        DateTime? datePrecedente = null; // une ligne verte avec la date précède chaque groupe de lignes d'un même jour
+    }
     <ul class="list">
-        @if (Lignes.Count == 0)
+        @if (lignes.Count == 0)
         {
             <li class="empty">Aucune dépense pour ces filtres.</li>
         }
-        @foreach (var l in Lignes)
+        @foreach (var l in lignes)
         {
+            if (datePrecedente != l.Date)
+            {
+                datePrecedente = l.Date;
+                <li class="jour" role="separator" @key="@("jour-" + l.Date.ToString("yyyyMMdd"))">@Format.Date(l.Date)</li>
+            }
             if (l.Depense is { } d)
             {
                 <LigneDepense @key="d.Id" Depense="d" />
