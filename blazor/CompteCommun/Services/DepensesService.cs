@@ -139,6 +139,14 @@ public class DepensesService(Supabase.Client client)
         await ChargerAsync();
     }
 
+    /// <summary>Ajoute plusieurs dépenses d'un coup (importation). Tout est ajouté ou rien.</summary>
+    public async Task AjouterDepensesAsync(IReadOnlyCollection<Depense> depenses)
+    {
+        if (depenses.Count == 0) return;
+        await client.From<Depense>().Insert(depenses.ToList());
+        await ChargerAsync();
+    }
+
     public async Task SupprimerDepenseAsync(string id)
     {
         await client.From<Depense>().Filter("id", Operator.Equals, id).Delete();

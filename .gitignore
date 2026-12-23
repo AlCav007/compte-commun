@@ -4,3 +4,6 @@ publication/
 site/
 *.user
 .vs/
+
+# Configuration locale vers une base Supabase de test (voir CLAUDE.md)
+blazor/CompteCommun/wwwroot/appsettings.Development.json

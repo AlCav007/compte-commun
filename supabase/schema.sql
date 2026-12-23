@@ -36,4 +36,16 @@ grant usage on schema public to authenticated;
 grant select, insert, update, delete on public.depenses, public.remboursements to authenticated;
 
 -- Mise à jour en direct entre les deux téléphones.
-alter publication supabase_realtime add table public.depenses, public.remboursements;
+-- (Chaque table n'est ajoutée que si elle n'y est pas déjà : le script peut être relancé sans erreur.)
+do $$
+declare t text;
+begin
+  foreach t in array array['depenses', 'remboursements'] loop
+    if not exists (
+      select 1 from pg_publication_tables
+      where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t
+    ) then
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    end if;
+  end loop;
+end $$;
