@@ -24,6 +24,9 @@ public partial class Accueil
         }
     }
 
+    private static DateTime DateDe(object operation) =>
+        operation is Depense d ? d.Date : ((Remboursement)operation).Date;
+
     /// <summary>Les 8 dernières dépenses ou remboursements, du plus récent au plus ancien.</summary>
     private List<object> Recentes =>
         Service.Depenses.Select(d => (Op: (object)d, d.Date, d.CreeLe))

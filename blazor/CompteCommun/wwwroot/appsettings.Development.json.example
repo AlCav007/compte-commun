@@ -1,0 +1,6 @@
+{
+  "Supabase": {
+    "Url": "https://VOTRE-PROJET-DE-TEST.supabase.co",
+    "Key": "VOTRE_CLE_PUBLIQUE_(publishable)_DU_PROJET_DE_TEST"
+  }
+}

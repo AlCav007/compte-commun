@@ -51,7 +51,9 @@ dotnet watch --project blazor/CompteCommun     # lancer en local avec rechargeme
 dotnet test blazor/CompteCommun.Tests          # tests
 dotnet publish blazor/CompteCommun -c Release  # compilation comme en production
 ```
-En local, l'appli utilise la vraie base Supabase.
+En local, l'appli utilise par défaut la vraie base Supabase.
+
+**Base de test (recommandé pour essayer l'écriture, l'import, etc.)** : créer un second projet Supabase, y exécuter `supabase/schema.sql` puis `supabase/fix-acces.sql`, créer un utilisateur avec « Auto Confirm User » et fermer les inscriptions. Copier `wwwroot/appsettings.Development.json.example` en `wwwroot/appsettings.Development.json` (ignoré par git) avec l'URL et la clé publique du projet de test. `dotnet watch` (environnement Development) lit ce fichier en plus de `appsettings.json` et prend le dessus ; le site publié l'ignore.
 
 ## Publication
 - `.github/workflows/publier-blazor.yml` se lance à chaque push sur `main` : tests, `dotnet publish`, puis publication sur GitHub Pages (Source = GitHub Actions).
