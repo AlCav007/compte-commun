@@ -1,4 +1,5 @@
-<li tabindex="0" @onclick="Ouvrir" @onkeydown="Touche">
+<li class="avec-pastille" tabindex="0" @onclick="Ouvrir" @onkeydown="Touche">
+    <span class="pastille @(Depense.Payeur == Personnes.Alain ? "alain" : "caro")" aria-hidden="true">@Depense.Payeur[0]</span>
     <span class="lbl">
         @Depense.Libelle
         @if (Depense.AVerifier)

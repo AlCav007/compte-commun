@@ -4,6 +4,16 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f172a" />
+    <!-- Thème choisi (ou réglage clair/sombre du téléphone), appliqué avant l'affichage pour éviter un flash. -->
+    <script>
+        try {
+            var t = localStorage.getItem("cc-theme");
+            if (t !== "lagon" && t !== "aurore") t = matchMedia("(prefers-color-scheme: light)").matches ? "lagon" : "aurore";
+            document.documentElement.dataset.theme = t;
+            if (t === "lagon") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#f1faf8");
+        } catch (e) { }
+    </script>
     <title>Compte commun</title>
     <!-- Remplacé à la publication par le chemin du site sur GitHub Pages (voir .github/workflows). -->
     <base href="/" />
