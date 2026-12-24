@@ -95,7 +95,7 @@
                         </span>
                         @if (!l.Valide)
                         {
-                            <span class="meta" style="color:var(--rose)">⚠ @string.Join(", ", l.Erreurs)</span>
+                            <span class="meta" style="color:var(--danger)">⚠ @string.Join(", ", l.Erreurs)</span>
                         }
                         @if (l.Avis is not null)
                         {

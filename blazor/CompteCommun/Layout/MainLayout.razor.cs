@@ -30,6 +30,8 @@ public partial class MainLayout : IDisposable
     [JSInvokable]
     public Task AuRetour() => Service.ChargerAsync();
 
+    private async Task BasculerTheme() => await Js.InvokeVoidAsync("compteCommun.basculerTheme");
+
     private void Rafraichir() => InvokeAsync(StateHasChanged);
 
     public void Dispose()

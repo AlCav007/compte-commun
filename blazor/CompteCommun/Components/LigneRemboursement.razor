@@ -1,4 +1,5 @@
-<li tabindex="0" @onclick="Ouvrir" @onkeydown="Touche">
+<li class="avec-pastille" tabindex="0" @onclick="Ouvrir" @onkeydown="Touche">
+    <span class="pastille @(Remboursement.DePersonne == Personnes.Alain ? "alain" : "caro")" aria-hidden="true">@Remboursement.DePersonne[0]</span>
     <span class="lbl">
         @Remboursement.DePersonne a versé à @Remboursement.APersonne
         <span class="tag rb">remboursement</span>
