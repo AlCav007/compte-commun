@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using CompteCommun.Models;
 using CompteCommun.Services;
 
@@ -11,8 +12,33 @@ public partial class Historique
     private string FiltrePersonne { get; set; } = "";
     private string FiltreMois { get; set; } = "";
 
+    private string Recherche { get; set; } = "";
+
+    /// <summary>Minuscules sans accents, pour comparer « Énergie » et « energie ».</summary>
+    private static string Normaliser(string? texte)
+    {
+        if (string.IsNullOrEmpty(texte)) return "";
+        var s = texte.Normalize(NormalizationForm.FormD);
+        var sb = new StringBuilder(s.Length);
+        foreach (var c in s)
+            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark) sb.Append(c);
+        return sb.ToString().ToLowerInvariant();
+    }
+
+    /// <summary>Vrai si chaque mot tapé se trouve dans le libellé, la remarque, la catégorie, le payeur, le montant ou la date.</summary>
+    private bool CorrespondALaRecherche(Depense d)
+    {
+        var mots = Normaliser(Recherche).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (mots.Length == 0) return true;
+        var texte = Normaliser(string.Join(' ', d.Libelle, d.Remarque, d.Categorie, d.Payeur,
+            d.Montant.ToString("0.00", CultureInfo.InvariantCulture), d.Montant.ToString("0.00", CultureInfo.CurrentCulture),
+            Format.Date(d.Date)));
+        return mots.All(texte.Contains);
+    }
+
     private List<Depense> Liste =>
         Service.Depenses
+            .Where(CorrespondALaRecherche)
             .Where(d => FiltreCategorie == "" || d.Categorie == FiltreCategorie)
             .Where(d => FiltrePersonne == "" || d.Payeur == FiltrePersonne)
             .Where(d => FiltreMois == "" || Format.CleMois(d.Date) == FiltreMois)
@@ -27,7 +53,7 @@ public partial class Historique
 
     /// <summary>Remboursements à intercaler dans la liste (sans catégorie, donc masqués si on filtre dessus).</summary>
     private IEnumerable<Remboursement> RemboursementsAffiches =>
-        FiltreCategorie != "" ? []
+        FiltreCategorie != "" || Recherche.Trim() != "" ? []
         : Service.Remboursements
             .Where(r => FiltrePersonne == "" || r.DePersonne == FiltrePersonne)
             .Where(r => FiltreMois == "" || Format.CleMois(r.Date) == FiltreMois);
