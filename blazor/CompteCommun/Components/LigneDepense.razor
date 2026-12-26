@@ -1,4 +1,4 @@
-<li class="avec-pastille" tabindex="0" @onclick="Ouvrir" @onkeydown="Touche">
+<li class="avec-pastille@(Favorisable ? " favorisable" : "")" tabindex="0" @onclick="Ouvrir" @onkeydown="Touche">
     <span class="pastille @(Depense.Payeur == Personnes.Alain ? "alain" : "caro")" aria-hidden="true">@Depense.Payeur[0]</span>
     <span class="lbl">
         @Depense.Libelle
@@ -14,4 +14,11 @@
     <span class="meta">
         @Format.Date(Depense.Date) · @Depense.Payeur · @Depense.Categorie@(Depense.PourLAutre ? " · 100 %" : "")
     </span>
+    @if (Favorisable)
+    {
+        <button type="button" class="etoile@(EstFavori ? " on" : "")" aria-pressed="@(EstFavori ? "true" : "false")"
+                aria-label="@(EstFavori ? "Retirer des favorites" : "Marquer comme favorite")"
+                title="@(EstFavori ? "Retirer des favorites" : "Marquer comme favorite")"
+                @onclick="BasculerFavori" @onclick:stopPropagation @onkeydown:stopPropagation>@(EstFavori ? "★" : "☆")</button>
+    }
 </li>
