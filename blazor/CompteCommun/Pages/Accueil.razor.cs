@@ -1,10 +1,40 @@
 using CompteCommun.Models;
 using CompteCommun.Services;
+using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 
 namespace CompteCommun.Pages;
 
 public partial class Accueil
 {
+    [Inject] private IJSRuntime Js { get; set; } = default!;
+    [Inject] private Notifications Notifications { get; set; } = default!;
+
+    private bool ExportEnCours { get; set; }
+
+    /// <summary>Télécharge un classeur Excel : synthèse (statut, statistiques) puis un onglet par année.</summary>
+    private async Task ExporterAsync()
+    {
+        ExportEnCours = true;
+        try
+        {
+            await Task.Yield(); // laisse l'écran afficher « Préparation… » avant le calcul
+            var octets = ExportExcel.Creer(
+                Service.Depenses.ToList(), Service.Remboursements.ToList(), DateTime.Now);
+            using var flux = new MemoryStream(octets);
+            using var reference = new DotNetStreamReference(flux);
+            await Js.InvokeVoidAsync("compteCommun.telecharger", $"compte-commun-{DateTime.Today:yyyy-MM-dd}.xlsx", reference);
+            Notifications.Afficher("Export Excel prêt");
+        }
+        catch
+        {
+            Notifications.Afficher("Échec de l'export Excel");
+        }
+        finally
+        {
+            ExportEnCours = false;
+        }
+    }
 
     private Solde S => Service.Solde;
 

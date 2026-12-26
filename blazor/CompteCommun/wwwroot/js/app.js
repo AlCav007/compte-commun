@@ -13,6 +13,18 @@ window.compteCommun = {
     try { localStorage.setItem("cc-theme", suivant); } catch { /* stockage indisponible : le choix vaut pour cette visite */ }
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", suivant === "lagon" ? "#f1faf8" : "#0f172a");
   },
+  // Télécharge un fichier produit par l'appli (flux .NET) sous le nom donné.
+  async telecharger(nom, flux) {
+    const blob = new Blob([await flux.arrayBuffer()], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    const url = URL.createObjectURL(blob);
+    const lien = document.createElement("a");
+    lien.href = url;
+    lien.download = nom;
+    document.body.appendChild(lien);
+    lien.click();
+    lien.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  },
   hautDePage() { window.scrollTo(0, 0); },
   focus(id) { document.getElementById(id)?.focus(); }
 };

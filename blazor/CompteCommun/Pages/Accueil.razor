@@ -28,6 +28,11 @@
     </div>
 
     <h2>Dernières opérations</h2>
+    <div class="actions" style="margin-bottom:12px">
+        <button type="button" class="ghost" disabled="@(ExportEnCours || Service.Depenses.Count == 0)" @onclick="ExporterAsync">
+            @(ExportEnCours ? "Préparation…" : "Exporter en Excel")
+        </button>
+    </div>
     <ul class="list">
         @if (Recentes.Count == 0)
         {
