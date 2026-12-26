@@ -6,6 +6,8 @@
 <section>
     <h2>Historique</h2>
     <p class="hint"><a href="gerer">Modifier ou supprimer des dépenses</a> · <a href="importer">Importer depuis Excel</a></p>
+    <input type="search" class="recherche" aria-label="Rechercher" placeholder="Rechercher un mot (libellé, remarque, catégorie…)"
+           autocomplete="off" @bind="Recherche" @bind:event="oninput" />
     <div class="filters">
         <select aria-label="Catégorie" @bind="FiltreCategorie">
             <option value="">Toutes catégories</option>
@@ -76,7 +78,7 @@
     <ul class="list">
         @if (lignes.Count == 0)
         {
-            <li class="empty">Aucune dépense pour ces filtres.</li>
+            <li class="empty">Aucune dépense pour ces filtres@(Recherche.Trim() == "" ? "" : " et cette recherche").</li>
         }
         @foreach (var l in lignes)
         {
