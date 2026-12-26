@@ -46,6 +46,11 @@ ul.list li.avec-pastille{grid-template-columns:auto minmax(0,1fr) auto;align-ite
 .pastille{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-size:14px;font-weight:700;color:#fff}
 .pastille.alain{background:var(--alain)}
 .pastille.caro{background:var(--caro)}
+/* Étoile « favorite » (page Historique) : quatrième colonne de la ligne. */
+ul.list li.favorisable{grid-template-columns:auto minmax(0,1fr) auto auto}
+.favorisable .etoile{grid-column:4;grid-row:1 / span 2}
+button.etoile{width:40px;min-height:40px;height:40px;padding:0;font-size:22px;line-height:1;background:transparent;color:var(--mute)}
+button.etoile.on{color:#f5b301}
 /* Séparateur de date : une ligne verte avec la date, avant chaque groupe de lignes d un même jour. */
 ul.list li.jour{display:flex;align-items:center;gap:10px;padding:14px 0 2px;margin:0;background:none;box-shadow:none;border-radius:0;cursor:default;color:var(--ok);font-size:13px;font-weight:600}
 ul.list li.jour::after{content:"";flex:1;height:1px;background:var(--ok)}

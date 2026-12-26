@@ -13,6 +13,19 @@
     else
     {
         <form @onsubmit="EnregistrerAsync">
+            @if (!EnModification && Favorites.Count > 0)
+            {
+                <label>
+                    Dépense favorite
+                    <select aria-label="Dépense favorite" value="@FavoriChoisi" @onchange="ChoisirFavori">
+                        <option value="">Choisir pour remplir le formulaire…</option>
+                        @foreach (var f in Favorites)
+                        {
+                            <option value="@f.Id">★ @f.Libelle · @Format.Euros(f.Montant) · @f.Payeur</option>
+                        }
+                    </select>
+                </label>
+            }
             <div>
                 <span class="hint">Qui a payé ?</span>
                 <div class="seg">

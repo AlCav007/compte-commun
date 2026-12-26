@@ -33,6 +33,28 @@ public partial class Ajouter
     private bool Introuvable => EnModification && _origine is null && Service.Charge;
     private string Titre => EnModification ? "Modifier la dépense" : "Ajouter une dépense";
 
+    private string FavoriChoisi { get; set; } = "";
+
+    /// <summary>Dépenses marquées favorites sur cet appareil (celles qui existent encore), par ordre alphabétique.</summary>
+    private List<Depense> Favorites =>
+        Service.Depenses.Where(d => Preferences.EstFavori(d.Id))
+            .OrderBy(d => d.Libelle, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+    /// <summary>Remplit le formulaire avec la dépense favorite choisie. La date reste celle d'aujourd'hui.</summary>
+    private void ChoisirFavori(ChangeEventArgs e)
+    {
+        FavoriChoisi = e.Value?.ToString() ?? "";
+        if (Service.TrouverDepense(FavoriChoisi) is not { } d) return;
+        Payeur = d.Payeur;
+        MontantSaisi = Format.SaisieMontant(d.Montant);
+        Libelle = d.Libelle;
+        Categorie = Categories.Toutes.Contains(d.Categorie) ? d.Categorie : Categories.Defaut;
+        PourLAutre = d.PourLAutre;
+        Remarque = d.Remarque;
+        AVerifier = false;
+    }
+
     private string Apercu =>
         Format.LireMontant(MontantSaisi) is decimal m && m > 0
             ? $"{Personnes.Autre(Payeur)} devra {Format.Euros(m * (PourLAutre ? 1 : 0.5m))} à {Payeur}."
@@ -74,6 +96,7 @@ public partial class Ajouter
         Payeur = Preferences.PayeurHabituel == Personnes.Caro ? Personnes.Caro : Personnes.Alain;
         MontantSaisi = "";
         Date = DateTime.Today;
+        FavoriChoisi = "";
         Libelle = "";
         Categorie = Categories.Defaut;
         PourLAutre = false;
